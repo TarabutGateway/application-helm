@@ -1,4 +1,40 @@
-{{- if .Values.service }}
+
+{{- if and .Values.service .Values.services }}
+{{- fail "Define either 'service' or 'services', not both." }}
+{{- end }}
+
+{{- /* Multiple Services configuration */}}
+{{- if .Values.services }}
+{{- range $service := .Values.services }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ required "services[].name is required" $service.name }}
+  labels:
+{{ include "application.labels" $ | indent 4 }}
+{{ include "application.labels.chart" $ | indent 4 }}
+{{- with $service.additionalLabels }}
+{{ toYaml . | indent 4 }}
+{{- end }}
+{{- with $service.annotations }}
+  annotations:
+{{ toYaml . | indent 4 }}
+{{- end }}
+spec:
+  type: {{ $service.type | default "ClusterIP" }}
+  selector:
+{{ include "application.labels.selector" $ | indent 4 }}
+{{- with $.Values.deployment.podLabels }}
+{{ toYaml . | indent 4 }}
+{{- end }}
+  ports:
+{{ toYaml $service.ports | indent 4 }}
+{{- end }}
+
+{{- /* Existing single Service configuration */}}
+{{- else if .Values.service }}
+---
 apiVersion: v1
 kind: Service
 metadata:

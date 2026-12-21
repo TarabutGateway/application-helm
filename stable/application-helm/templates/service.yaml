@@ -1,11 +1,13 @@
+{{- $singleService := .Values.service | default dict }}
+{{- $multipleServices := .Values.services | default list }}
 
-{{- if and .Values.service .Values.services }}
+{{- if and (not (empty $singleService)) (not (empty $multipleServices)) }}
 {{- fail "Define either 'service' or 'services', not both." }}
 {{- end }}
 
 {{- /* Multiple Services configuration */}}
-{{- if .Values.services }}
-{{- range $service := .Values.services }}
+{{- if $multipleServices }}
+{{- range $service := $multipleServices }}
 ---
 apiVersion: v1
 kind: Service
@@ -32,8 +34,8 @@ spec:
 {{ toYaml $service.ports | indent 4 }}
 {{- end }}
 
-{{- /* Existing single Service configuration */}}
-{{- else if .Values.service }}
+{{- /* Single Service configuration */}}
+{{- else if $singleService }}
 ---
 apiVersion: v1
 kind: Service
@@ -41,21 +43,21 @@ metadata:
   labels:
 {{ include "application.labels" . | indent 4 }}
 {{ include "application.labels.chart" . | indent 4 }}
-{{- if .Values.service.additionalLabels }}
-{{ toYaml .Values.service.additionalLabels | indent 4 }}
+{{- with $singleService.additionalLabels }}
+{{ toYaml . | indent 4 }}
 {{- end }}
-{{- if .Values.service.annotations }}
+{{- with $singleService.annotations }}
   annotations:
-{{ toYaml .Values.service.annotations | indent 4 }}
+{{ toYaml . | indent 4 }}
 {{- end }}
   name: {{ template "application.name" . }}
 spec:
-  type: {{ .Values.service.type | default "ClusterIP" }}
+  type: {{ $singleService.type | default "ClusterIP" }}
   selector:
 {{ include "application.labels.selector" . | indent 4 }}
-{{- if .Values.deployment.podLabels }}
-{{ toYaml .Values.deployment.podLabels | indent 4 }}
+{{- with .Values.deployment.podLabels }}
+{{ toYaml . | indent 4 }}
 {{- end }}
   ports:
-{{ toYaml .Values.service.ports | indent 4 }}
+{{ toYaml $singleService.ports | indent 4 }}
 {{- end }}

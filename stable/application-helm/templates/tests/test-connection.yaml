@@ -1,16 +1,38 @@
+{{- if .Values.service }}
 apiVersion: v1
 kind: Pod
 metadata:
   name: "{{ template "application.name" . }}-test-connection"
   labels:
-{{ include "application.labels" . | indent 4 }}
-{{ include "application.labels.chart" . | indent 4 }}
+    {{- include "application.labels" . | nindent 4 }}
   annotations:
-    "helm.sh/hook": test-success
+    "helm.sh/hook": test
 spec:
   containers:
     - name: wget
       image: busybox
-      command: ['wget']
-      args: ['{{ template "application.name" . }}:{{ .Values.service.applicationPort }}']
+      command:
+        - wget
+        - --spider
+        - "http://{{ template "application.name" . }}:{{ .Values.service.applicationPort }}"
   restartPolicy: Never
+
+{{- else if .Values.services }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ template "application.name" . }}-test-connection"
+  labels:
+    {{- include "application.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+    - name: wget
+      image: busybox
+      command:
+        - wget
+        - --spider
+        - "http://{{ (index .Values.services 0).name }}:{{ (index (index .Values.services 0).ports 0).port }}"
+  restartPolicy: Never
+{{- end }}

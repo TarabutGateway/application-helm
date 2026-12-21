@@ -203,9 +203,9 @@ persistence:
   storageSize: 8Gi
 
 # Service object for servicing pods
-service:
-  additionalLabels:
-    # expose: "true"
+# service:
+#   additionalLabels:
+#     # expose: "true"
 
   annotations:
   applicationPort: 8080

@@ -2,6 +2,14 @@ apiVersion: v1
 entries:
   application-helm:
   - apiVersion: v2
+    created: "2026-12-21T11:02:02.117081729Z"
+    description: A generic helm chart for all sort of applications
+    digest: 11fa20bc4a1d51edfe6fe6a2951a47df8402435e3ed7a2dc213c49e4b5c9d8f9
+    name: application-helm
+    urls:
+    - https://github.com/TarabutGateway/application-helm/releases/download/application-helm-0.0.39/application-helm-0.0.39.tgz
+    version: 0.0.39
+  - apiVersion: v2
     created: "2026-12-21T09:06:11.415508672Z"
     description: A generic helm chart for all sort of applications
     digest: 4f3e315303cde38a7f97fe583f5e396f423eb60b61ef29f2ebc85a47cc3c5adf
@@ -241,4 +249,4 @@ entries:
     urls:
     - https://github.com/TarabutGateway/application-helm/releases/download/application-helm-0.0.1/application-helm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-21T09:06:11.415741287Z"
+generated: "2026-12-21T11:02:02.117258784Z"
